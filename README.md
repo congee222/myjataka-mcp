@@ -1,90 +1,71 @@
-# myjataka-mcp — Deterministic Vedic Astrology (Jyotish) MCP Server
+# myjataka-mcp — Open-Source Vedic Astrology (Jyotish) MCP Server
 
 [![Website](https://img.shields.io/badge/Website-myjataka.com-f59e0b)](https://www.myjataka.com)
-[![Protocol](https://img.shields.io/badge/MCP-Streamable%20HTTP%20%26%20stdio-6366f1)](https://www.myjataka.com/.well-known/mcp.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 
-**Stop LLMs from hallucinating birth charts.**
+An open-source, zero-dependency **Model Context Protocol (MCP) server** written in Node.js (`stdio` transport) that exposes deterministic **Vedic astrology (Jyotish)** tools powered by the public [myjataka.com](https://www.myjataka.com) Swiss Ephemeris calculation API (Lahiri Chitrapaksha ayanamsa, Whole Sign houses, Vimshottari Dasha).
 
-`myjataka-mcp` connects Claude, Cursor, Windsurf, ChatGPT, and custom AI agents directly to [myjataka.com](https://www.myjataka.com)'s deterministic **Swiss Ephemeris** Vedic astrology (Jyotish) calculation engine — using the **Lahiri (Chitrapaksha) ayanamsa**, **Whole Sign houses**, and **Vimshottari Dasha** (K. N. Rao school).
+**Why use this MCP server?** General-purpose LLMs routinely hallucinate planetary degrees, Nakshatras, and Dasha dates. This server implements the MCP JSON-RPC 2.0 protocol, validates birth inputs locally, queries deterministic Swiss Ephemeris astronomical endpoints, and returns structured JSON + concise summaries to your AI assistant.
 
-- **No signup & no API key required** (free read-only calculators; rate-limited to protect ephemeris compute).
-- **Zero data retention**: birth details passed to MCP calculation tools are never stored.
-- **Deterministic astronomy first**: exact planetary longitudes, Nakshatras, Padas, and Dasha dates are computed server-side before your LLM interprets them.
+- **Zero npm dependencies** (Node.js 18+ built-in `fetch`, Docker-ready)
+- **No API key or signup required**
+- **Zero birth-data retention** on calculation endpoints
 
 ---
 
-## Available Tools
+## Implemented MCP Tools
 
-| Tool | What It Calculates |
+| Tool | Description |
 | :--- | :--- |
-| `vedic_birth_chart` | Full Lahiri sidereal D1 chart: Lagna (Ascendant), Moon sign, Janma Nakshatra, all 9 planetary positions, and current Vimshottari Mahadasha/Antardasha. |
+| `vedic_birth_chart` | Deterministic Lahiri sidereal D1 birth chart: Lagna (Ascendant), Moon sign, Janma Nakshatra, all 9 planetary placements, and current Vimshottari Mahadasha/Antardasha. |
 | `sidereal_vs_tropical` | Side-by-side Western (Tropical) vs. Vedic (Lahiri Sidereal) Big Three and all 9 planets, flagging every sign shift from the ~24° ayanamsa. |
 | `vimshottari_dasha` | Complete 120-year Vimshottari Mahadasha and Antardasha timeline with exact start/end dates and birth balance. |
 | `jaimini_karakas` | Jaimini Atmakaraka (highest-degree soul planet) and Darakaraka (lowest-degree spouse indicator) with D1 and D9 Navamsa placements. |
-| `nakshatra_lookup` | Janma Nakshatra (birth star), Pada (1–4), ruler, deity, Gana, Yoni, Nadi, plus Ascendant and planetary Nakshatras. |
+| `nakshatra_lookup` | Janma Nakshatra (birth star), Pada (1–4), ruler, deity, Gana, Yoni, Nadi, plus planetary Nakshatras. |
 
 ---
 
-## Quick Setup
+## Architecture
 
-### Option 1: Direct Remote MCP (Streamable HTTP — Recommended)
+- `src/server.mjs`: Full MCP JSON-RPC 2.0 protocol handler (`initialize`, `ping`, `tools/list`, `tools/call`) over `stdio`.
+- `src/tools.mjs`: Tool JSON Schemas, birth date/time/UTC validation, public calculation API client (`https://www.myjataka.com/api/tools/calc`), and response formatting.
+- `bin/myjataka-mcp.mjs`: CLI entrypoint.
+- `Dockerfile`: Minimal `node:22-alpine` container image.
 
-If your MCP client supports Remote Streamable HTTP servers (Cursor, Claude, Windsurf, custom agents):
+---
 
-```json
-{
-  "mcpServers": {
-    "myjataka": {
-      "url": "https://www.myjataka.com/api/mcp"
-    }
-  }
-}
-```
+## Quick Start
 
-### Option 2: Local `stdio` Bridge (Claude Desktop / Any stdio MCP Client)
-
-Requires Node.js 18+ (zero external npm dependencies):
+### Run with Node.js (Claude Desktop / Cursor / Windsurf)
 
 ```json
 {
   "mcpServers": {
     "myjataka": {
-      "command": "npx",
-      "args": ["-y", "myjataka-mcp"]
+      "command": "node",
+      "args": ["/path/to/myjataka-mcp/bin/myjataka-mcp.mjs"]
     }
   }
 }
 ```
 
-Or run directly from a cloned repository:
+### Run with Docker
 
 ```bash
-node ./bin/myjataka-mcp.mjs
+docker build -t myjataka-mcp .
+docker run -i --rm myjataka-mcp
+```
+
+### Run Tests
+
+```bash
+npm test
 ```
 
 ---
 
-## Example Prompts to Try
-
-- *"Use myjataka to calculate my Lahiri sidereal Vedic birth chart for 1995-07-18 at 14:30 in New York, USA (UTC -4)."*
-- *"Compare my Western Tropical Big Three with my Vedic Lahiri Sidereal placements using sidereal_vs_tropical."*
-- *"Which Vimshottari Mahadasha and Antardasha am I currently in, and when does the next chapter start?"*
-- *"Find my Jaimini Atmakaraka and Darakaraka with D1 and D9 Navamsa placements."*
-
----
-
-## Discovery & Documentation
+## Links & Disclaimer
 
 - **Website:** https://www.myjataka.com
-- **Calculation Method & Transparency:** https://www.myjataka.com/method
-- **Remote MCP Endpoint:** https://www.myjataka.com/api/mcp
-- **MCP Discovery Manifest:** https://www.myjataka.com/.well-known/mcp.json
-- **OpenAPI Spec:** https://www.myjataka.com/openapi.json
-- **LLM Index:** https://www.myjataka.com/llms.txt
-
----
-
-## Disclaimer
-
-Vedic astrology outputs are educational and for entertainment only. They are not medical, legal, or financial advice.
+- **Calculation Method:** https://www.myjataka.com/method
+- **Disclaimer:** Vedic astrology outputs are educational and for entertainment only. They are not medical, legal, or financial advice.
