@@ -1,0 +1,39 @@
+{
+  "name": "myjataka-mcp",
+  "version": "1.0.0",
+  "description": "Deterministic Vedic astrology (Jyotish) MCP Server powered by Swiss Ephemeris, Lahiri ayanamsa, and whole-sign houses via myjataka.com.",
+  "type": "module",
+  "bin": {
+    "myjataka-mcp": "./bin/myjataka-mcp.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "vedic-astrology",
+    "jyotish",
+    "swiss-ephemeris",
+    "lahiri",
+    "vimshottari-dasha",
+    "nakshatra",
+    "birth-chart",
+    "sidereal",
+    "myjataka"
+  ],
+  "homepage": "https://www.myjataka.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/congee222/myjataka-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/congee222/myjataka-mcp/issues"
+  },
+  "license": "MIT"
+}
